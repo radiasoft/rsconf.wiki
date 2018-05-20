@@ -1,1 +1,3 @@
-Welcome to the rsconf wiki!
+# RSConf
+
+RSConf is an policy-rich configuration management system.
