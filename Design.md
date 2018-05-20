@@ -24,16 +24,117 @@ management systems. We discuss our issues with
 [Salt](https://github.com/radiasoft/devops/wiki/Salt) in our
 [DevOps Wiki](https://github.com/radiasoft/devops/wiki).
 
-## Simple Mode of Operation
+## Basic Operation
 
-The master is a simple file server. The is a tree of public files, and
-each client has its private tree, which mirrors its file system, that is,
-`/etc/motd` is accessible via `/host/`_hostname_`/etc/motd`.
+The master uses `rsconf build` to create a treat of host-specific
+files.  Each host has its private tree, which mirrors its file
+system. For example, `/etc/motd` is accessible via
+`/host/`_hostname_`/etc/motd`. The clients only have access to their
+own trees, and symlinks are used to bring in certain files.
 
-## Fail Fast, atomically
+In normal operation, clients
+[run the command `rsc`](https://github.com/radiasoft/rsconf/blob/master/rsconf/package_data/base_users/root_post_bivio_bashrc.jinja)
+as root. `rsc` is a simple wrapper for a curl installer, which consists of two
+bash libraries: [install.sh](https://github.com/radiasoft/download/blob/master/bin/install.sh)
+and [rsconf.sh](https://github.com/radiasoft/rsconf/blob/master/rsconf/package_data/rsconf/rsconf.sh).
+Once these libraries load, they run a function that downloads
+`/host/`_hostname_`/000.sh`, which is the root configuration script
+on the master.
 
-RSC
-RSConf either builds all machine configuration or it fails. When a build
-fail
-prior state is left in place. With Salt, Ansible, and other systems
-like them, the generation often happens on demand half on the server
+## Configuration
+
+Configuration is found in two files `/srv/rsconf/db/000.yml` and
+`/srv/rsconf/db/secret/000.yml`. The latter is used only for secrets although
+either file can contain anything. You can have more files if you like, too,
+just name them `0`_*_`.yml` so they get processed in order.
+
+The YAML configuration files are structured into three
+sections in increasing precedence: default, channel, and host.
+A _channel_ is one of: dev, alpha, beta, and prod.
+A host resides in only one channel
+
+A simple configuration looks like:
+
+```yaml
+default: {}
+
+channel:
+  dev:
+    var1: 1
+    var2: 2
+
+host:
+  dev:
+    v3.radia.run:
+      var1: 3
+```
+
+The host `v3.radia.run` resides in the `dev` channel. The value
+of `var1` will be `3`, because it is overriden in the host section.
+`var2` will be aggregated from the channel section. There are no defaults
+in this example.
+
+## Channels
+
+A channel is a way of promoting software delivery through test systems.
+The first test stage is _alpha_. If a software package passes the alpha
+tests, it is promoted to _beta_. And, then on to _prod_. _dev_ is used
+only on development machines so packages get rebuilt before they are
+labeled as _alpha_.
+
+The advantage of channels is that you get binary compatibility between
+various testing stages. To promote a package, a symbolic link is updated.
+It's really that simple.
+
+The _dev_ channel is special, because packages are rebuilt on alpha,
+not promoted to alpha. The dev channel allows developers to operate
+within rsconf's eco-system.
+
+## Build on Master
+
+`rsconf build` generates an entire file tree (`/srv/rsconf/srv/host`)
+with all hosts. A build is atomic: either it works or it fails, and nothing
+is updated. This is probably the major design design differences between
+RSConf and other configuration management systems.
+
+When `rsconf build` runs, it is debuggable.  You don't have to look on
+the server and the client. You just have to look on the server. This
+avoids security issues related to communicating what went wrong to the
+person running the program. With Salt, for example, when a client asks
+for configuration, some of the generation happens on the server and
+other parts happen on the client. This means you have to look into and
+to synchronize two outputs: the server log and the client log.  RSConf
+decouples generation from execution.
+
+Furthermore, every attempt is made to avoid running complex software
+on the client. RSConf drops in files and restarts servers. That's what
+it is designed to do. Sometimes it has to run package managers or
+special configurators (e.g. `sysctl`), but for the most part, all
+the client does is download configuration and restart servers.
+
+## Python on Master, Bash on Client, Declarations in YAML
+
+RSConf limits the programming to Python on the master and Bash
+on the client. The configuration is declared (not programmed) in
+a list of YAML. Wherever possible, "options" are avoided in the
+YAML, that is, if there's a policy decision, it's made in the Python.
+The client executes the policy decisions made on the master in Python.
+
+Many configuration management systems require you to program in YAML.
+This can lead to some
+[very cumbersome code](https://github.com/radiasoft/devops/wiki/Salt#bash-is-better)
+that crosses too many language boundaries and requires programmers to
+"think in YAML" instead of a more convencient programming language like Python.
+
+## Components
+
+A component usually corresponds to a service. For example, there are
+`postfix`, `nginx`, and `network` components. This mirrors what goes
+on with a modern Linux system where system startup is organized into a
+collection of Systemd units or init scripts. An example of a baked in
+policy decision is that Systemd controls how services are organized.
+
+This policy decision is important, because it means we can write the
+code to detect file changes in thirty lines and restart services in
+another thirty. The entire run-time is just over 500 lines including
+whitespace and comments.
