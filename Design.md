@@ -211,5 +211,83 @@ services are not needed during execution of rsconf.
 
 ## Systemd Timers
 
-Systemd has the practical side effect that you can start and stop
-services from the command line.
+Systemd has support for timers, which are a
+[replacement for cron](https://wiki.archlinux.org/index.php/Systemd/Timers).
+The main advantage of timers over
+[`cron`](https://en.wikipedia.org/wiki/Cron)
+is that you can start the timer services easily in a consistent environment.
+While `cron` does have a consistent environment, you cannot easily reproduce
+it from the command line. With Systemd timers, it is as easy as:
+
+```sh
+systemctl start logrotate
+```
+
+Timers are not a separately configurable component as yet. They used as a
+part of various parts of the system. For example, there is a `db_bkp`
+component that runs on a timer, and executes `db_bkp.sh` scripts of
+services that install them.
+
+## Secrets
+
+All configuration management systems have secrets. RSConf manages
+secrets in `/srv/rsconf/db/secret`, which contains YAML files like the
+`db` directory, and also files in any format that contain secrets. For
+example, there is an `rsconf_auth` file that contains the hashed
+credentials for all known RSConf client hosts and is installed on the
+rsconf master.
+
+To help manage the database, secrets have a _visibility level_: `global`,
+`channel`, or `host`_. When a secret is being accessed, the caller
+passes the appropriate level. For example, a `dovecot` password
+database is visible at the host level so that `/etc/dovecot/users`
+is unique for each host that runs the `dovecot` IMAP/POP service.
+Note that this visibility is only relative to the build on the master,
+that is, it is just for name space management during `rsconf build`.
+Only the master can see this database, and each client can see only
+its own files that are generated on the master from the secrets database.
+
+Sometimes there's a need to have plain text and hashed form of
+a secret. The plain text file for `rsconf_auth` is `rsconf_auth.json`,
+which contains a machine readable version of the secrets in plain text
+so that RSConf can create `/root/.netrc` files for the clients.
+
+The need for both versions is subtle. The hashed passwords in `rsconf_auth`
+are [salted individually](https://en.wikipedia.org/wiki/Salt_(cryptography)).
+While `rsconf_auth` could be recreated on every build from `rsconf_auth.json`,
+RSConf needs to know if the file has changed (a new client host added) in
+order to notify the services that depend on it. Therefore, we save a copy
+in order to avoid churn.
+
+The same is true for dynamically generated self-signed TLS certificates
+and other secrets in test and development environments. RSConf could
+regenerate them ever build, this would create too much churn.
+`rsconf.component.install_secret_path` supports the dynamic generation
+of secrets explicitly with an existence test.
+
+## How `rsconf build` Works
+
+`rsconf build` creates the entire host tree for all hosts configured
+in `/srv/rsconf/db`. This is surprisingly fast, taking only a couple of
+seconds.
+
+To help avoid bugs due to cross-contamination between host
+configurations, the build for each host involves reading all the YAML
+files to create a nested datastructure (`rsconf.db.Host` class and
+instance `hdb`) of their merged contents. Precedence is important:
+secrets override non-secrets, host overrides channel, etc. To aid
+communication between components, the `hdb` is modified dynamically,
+which is why cross-contamination is possible.
+
+The vast majority of host files are generated from
+[Jinja2 templates](https://en.wikipedia.org/wiki/Jinja_(template_engine)).
+In order to avoid further cross-contamination, echo component
+copies `hdb` to a `j2_ctx` (Jinja2 context) variable before populating
+the `j2_ctx` with generated values.
+
+## Component Implementations
+
+A component is a Python module in the `rsconf.component` package with
+a class called `T` that subclasses `rsconf.component.T` and must
+implement an `internal_build` method. This method is guaranteed to be
+called only once per host build.
