@@ -4,7 +4,7 @@ RSConf is a policy-rich configuration management system with a very specific set
 of goals:
 
 * High-level opinions baked in (CentOS 7, docker started via systemd, etc.)
-* Fail fast, atomically with debuggable context
+* Fail-fast, atomically with debuggable context
 * Configure in as few YAML files as feasible or as many as you like
 * Program in programming languages (not YAML or Jinja)
 * Build everything on the master first and download with Curl/Bash
@@ -128,13 +128,42 @@ that crosses too many language boundaries and requires programmers to
 
 ## Components
 
-A component usually corresponds to a service. For example, there are
-`postfix`, `nginx`, and `network` components. This mirrors what goes
-on with a modern Linux system where system startup is organized into a
-collection of Systemd units or init scripts. An example of a baked in
-policy decision is that Systemd controls how services are organized.
+A component usually corresponds to a service. For example, `postfix`,
+`nginx`, and `network` are all components. This mirrors what goes on
+with a modern Linux system where system startup is organized into a
+collection of Systemd units or init scripts.
 
-This policy decision is important, because it means we can write the
-code to detect file changes in thirty lines and restart services in
-another thirty. The entire run-time is just over 500 lines including
-whitespace and comments.
+A component can require other components in which case those components
+are installed and started before the requiring component. The `postfix`
+component requires `postgrey` and `spamd`:
+
+```python
+self.buildt.require_component('postgrey', 'spamd')
+```
+
+RSConf sorts topologically and checks there are no circular dependencies.
+An exception is raised if a requirement loop is detected, and the build
+is aborted. While this is only likely to happen during development, this
+is an example of RSConf's fail-fast philosophy, which prevents errors
+being ignored as they are by default with many configuration managers
+such as Ansible and Salt.
+
+## Systemd
+
+RSConf bakes in the decision that
+[Systemd](https://www.freedesktop.org/wiki/Software/systemd/)
+controls how services are managed. Systemd replaced
+[System V init scripts](https://en.wikipedia.org/wiki/Init) in
+two major Linux distributes: CentOS 7 and Ubuntu 15. Since RSConf
+is designed to support CentOS 7, it made sense to bake in the
+support for Systemd.
+
+This choice simplifies code. Many configuration managers have
+an abstract definition of a _service_, which then involves "hints"
+to get to lower levels of the system.
+
+There
+This policy decision is important, because it means we can
+write the code to detect file changes in thirty lines and restart
+services in another thirty. The entire run-time is just over 500 lines
+including whitespace and comments.
