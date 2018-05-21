@@ -158,12 +158,58 @@ two major Linux distributes: CentOS 7 and Ubuntu 15. Since RSConf
 is designed to support CentOS 7, it made sense to bake in the
 support for Systemd.
 
-This choice simplifies code. Many configuration managers have
-an abstract definition of a _service_, which then involves "hints"
-to get to lower levels of the system.
+This choice simplifies both the specification of the service
+and the code. For example, the configuration to specify the
+use of nginx is:
 
-There
-This policy decision is important, because it means we can
-write the code to detect file changes in thirty lines and restart
-services in another thirty. The entire run-time is just over 500 lines
-including whitespace and comments.
+```yaml
+rsconf_db:
+  components: [ postfix ]
+```
+
+The rest of the decisions about when the service is reloaded
+or started is left up to the component itself. The
+call of
+[`systemctl daemon-reload`](https://unix.stackexchange.com/questions/364782/what-does-systemctl-daemon-reload-do)
+is therefore implicit and automatic unlike other system
+configuration managers, which require the user to
+manage when `systemctl daemon-reload` is called.
+
+## Services
+
+Service components have a unit configuration and a run directory,
+which is almost always `/srv/`_service_.  Strict naming is required,
+that is, the run directory, the service, and the systemd unit
+files are all named exactly the same. For the majority of services,
+the component is named the same, too.
+
+A service is automatically enabled and (re)started if it is not
+running or if its configuration has changed. Components tell RSConf
+to watch particularly directories or files with the run and unit
+files being watched implicitly. If a file that is being watch changes,
+the service will be started. RSConf restarts the service immediately
+if the service requests it with a call to `rsconf_service_restart`,
+e.g. `postgresql` has this at the end of its Python module:
+
+```python
+self.rsconf_service_restart()
+```
+
+This will start all services that have pending restarts. Only one
+restart will occur per client execution.
+
+To prevent a service with complex dependencies from restarting until
+the end, a service would specify
+
+```python
+self.rsconf_service_restart_at_end()
+```
+
+The `postfix` and `nginx` components are restarted at the end, because
+other components may change files in their watched directories, and their
+services are not needed during execution of rsconf.
+
+## Systemd Timers
+
+Systemd has the practical side effect that you can start and stop
+services from the command line.
