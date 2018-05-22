@@ -14,7 +14,8 @@ of goals:
 * Just a configurator, not a remote execution engine (that's what ssh is for)
 * Single master serving dev/alpha/beta/prod channels (stages)
 * Updates to files, container images, etc. cause server restarts in proper order
-* Zero-config: just need bash and curl
+* Zero-config: client only needs bash, curl, and credentials
+* Explicit coupling between dependencies (components import and call each other)
 * Server requirements minimal: nginx and python
 * Can operate serverless so master can be bootstraped using curl file://
 
@@ -271,6 +272,11 @@ of secrets explicitly with an existence test.
 in `/srv/rsconf/db`. This is surprisingly fast, taking only a couple of
 seconds.
 
+TODO: overview better:
+
+* read the db
+* rsconf_db.components
+
 To help avoid bugs due to cross-contamination between host
 configurations, the build for each host involves reading all the YAML
 files to create a nested datastructure (`rsconf.db.Host` class and
@@ -285,9 +291,17 @@ In order to avoid further cross-contamination, echo component
 copies `hdb` to a `j2_ctx` (Jinja2 context) variable before populating
 the `j2_ctx` with generated values.
 
+TODO:
+
+mention jinja in yaml
+
+
+
 ## Component Implementations
 
 A component is a Python module in the `rsconf.component` package with
 a class called `T` that subclasses `rsconf.component.T` and must
 implement an `internal_build` method. This method is guaranteed to be
 called only once per host build.
+
+## Explicit coupling between dependencies
