@@ -56,7 +56,6 @@ cd ~/src/biviosoftware
 gcl rpm-perl
 gcl container-perl
 cd container-perl
-git pull
 radia_run container-build
 cd ~/src/radiasoft/rsconf
 mkdir -p rpm
