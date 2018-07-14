@@ -19,11 +19,12 @@ cd ..
 gcl rsconf
 cd rsconf
 pip install -e .
-mkdir rpm
-curl -S -s -L https://depot.radiasoft.org/foss/bivio-perl-dev.rpm > rpm/bivio-perl-dev.rpm
-rpm -qp rpm/bivio-perl-dev.rpm
-curl -S -s -L https://depot.radiasoft.org/foss/perl-Bivio-dev.rpm > rpm/perl-Bivio-dev.rpm
-rpm -qp rpm/perl-Bivio-dev.rpm
+mkdir -p rpm
+cd rpm
+curl -S -s -L -O https://depot.radiasoft.org/foss/bivio-perl-dev.rpm
+curl -S -s -L -O https://depot.radiasoft.org/foss/perl-Bivio-dev.rpm
+rpm -qp *.rpm
+cd ..
 rsconf build
 ```
 
