@@ -61,6 +61,7 @@ cd ~/src/radiasoft/rsconf
 export rpm_perl_install_dir=$PWD/rpm 
 radia_run biviosoftware/rpm-perl bivio-perl
 radia_run biviosoftware/rpm-perl Bivio
+radia_run biviosoftware/rpm-perl BivioOrg
 ```
 
 On the client, create a test.sh file and run it:
