@@ -41,6 +41,9 @@ vssh
 sudo su -
 export install_channel=dev install_server=file:///home/vagrant/src/radiasoft/rsconf/run/srv
 curl "$install_server/index.html" | bash -s rsconf.sh "$(hostname -f)" setup_dev
+usermod -aG docker vagrant
+exit
+exit
 ```
 
 On the master as dev user:
@@ -58,7 +61,7 @@ gcl container-perl
 cd container-perl
 radia_run container-build
 cd ~/src/radiasoft/rsconf
-export rpm_perl_install_dir=$PWD/rpm 
+export rpm_perl_install_dir=$PWD/rpm
 radia_run biviosoftware/rpm-perl bivio-perl
 radia_run biviosoftware/rpm-perl Bivio
 radia_run biviosoftware/rpm-perl BivioOrg
