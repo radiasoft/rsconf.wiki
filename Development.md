@@ -34,8 +34,8 @@ On the master as root:
 
 ```bash
 sudo su -
-export host=v3.radia.run install_channel=dev install_server=file:///home/vagrant/src/radiasoft/rsconf/run/srv
-curl "$install_server/index.html" | bash -s rsconf.sh "$host" setup_dev
+export install_channel=dev install_server=file:///home/vagrant/src/radiasoft/rsconf/run/srv
+curl "$install_server/index.html" | bash -s rsconf.sh "$(hostname -f)" setup_dev
 exit
 exit
 vagrant reload
