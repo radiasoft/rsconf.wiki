@@ -95,4 +95,15 @@ END
 bash test.sh
 ```
 
+Once installed, you can just do:
+
+```bash
+cd ~/v4
+vssh
+sudo su -
+rsc
+```
+
+The alias `rsc` will use the `$install_server` set on the initial install.
+
 You'll need to destroy manually.
