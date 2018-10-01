@@ -3,7 +3,9 @@
 To configure the initial master in Vagrant on a Mac or a Linux development environment:
 
 ```sh
-radia_run vagrant-centos7 v3.radia.run
+mkdir ~/v3
+cd ~/v3
+radia_run vagrant-rsconf-dev master
 vssh
 bivio_pyenv_2
 set -euo pipefail
@@ -76,18 +78,18 @@ cat > test.sh <<'END'
 #!/bin/bash
 . ~/.bashrc
 set -euxo pipefail
-export host=v4.radia.run install_server=http://v3.radia.run:2916 install_channel=dev
-radia_run vagrant-centos7 "$host" "$(dig +short "$host")"
+export install_server=http://v3.radia.run:2916 install_channel=dev
+radia_run vagrant-rsconf-dev
 vssh sudo su - <<EOF
 export install_channel=dev install_server="$install_server"
 # fails because of reboot
-curl "$install_server" | bash -s rsconf.sh "$host" setup_dev || true
+curl "$install_server" | bash -s rsconf.sh "$(hostname -f)" setup_dev || true
 EOF
 vagrant reload
 vssh sudo su - <<EOF
 set -e -x
 export install_channel=$install_channel install_server=$install_server
-curl "$install_server" | bash -s rsconf.sh "$host" setup_dev
+curl "$install_server" | bash -s rsconf.sh "$(hostname -f)" setup_dev
 EOF
 END
 bash test.sh
