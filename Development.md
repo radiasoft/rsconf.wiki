@@ -56,7 +56,7 @@ logout
 vssh
 cd ~/src/radiasoft/rsconf
 bash run/nginx/start.sh &
-export install_channel=dev install_server=http://v3.radia.run:2916
+export install_channel=dev install_server=http://$(hostname -f):2916
 cd ~/src/biviosoftware
 gcl rpm-perl
 gcl container-perl
@@ -74,25 +74,7 @@ On the client, create a test.sh file and run it:
 ```bash
 mkdir ~/v4
 cd ~/v4
-cat > test.sh <<'END'
-#!/bin/bash
-. ~/.bashrc
-set -euxo pipefail
-export install_server=http://v3.radia.run:2916 install_channel=dev
 radia_run vagrant-rsconf-dev
-vssh sudo su - <<EOF
-export install_channel=dev install_server="$install_server"
-# fails because of reboot
-curl "$install_server" | bash -s rsconf.sh "$(hostname -f)" setup_dev || true
-EOF
-vagrant reload
-vssh sudo su - <<EOF
-set -e -x
-export install_channel=$install_channel install_server=$install_server
-curl "$install_server" | bash -s rsconf.sh "$(hostname -f)" setup_dev
-EOF
-END
-bash test.sh
 ```
 
 Once installed, you can just do:
