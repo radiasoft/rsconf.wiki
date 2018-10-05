@@ -5,7 +5,7 @@ To configure the initial master in Vagrant on a Mac or a Linux development envir
 ```sh
 mkdir ~/v3
 cd ~/v3
-radia_run vagrant-rsconf-dev master
+radia_run vagrant-rsconf-dev
 ```
 
 You might also want to [build-perl-rpms.sh](https://github.com/radiasoft/rsconf/blob/master/build-perl-rpms.sh).
