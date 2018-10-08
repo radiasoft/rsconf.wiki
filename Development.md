@@ -118,3 +118,17 @@ PYKERN_PKDEBUG_CONTROL=runner \
     SIREPO_RUNNER_DOCKER_TLS_DIR=$PWD/run/docker_tls \
     SIREPO_RUNNER_JOB_CLASS=Docker sirepo service http
 ```
+
+## Sirepo debugging
+
+When configured with RSConf, you will have files in `/src/sirepo`.
+
+* `env` - contains environment variables. You can add
+  PYKERN_PKDEBUG_CONTROL=. to turn on all real-time tracing
+* `start` - how container is run. You can add
+  `-v /srv/sirepo/sirepo:/home/vagrant/.pyenv/versions/py2/lib/python2.7/site-packages/sirepo`
+  to have a local copy of sirepo that is persistent outside the container
+  to debug. You can make the copy by running `docker exec -it sirepo bash` and
+  `cp -a /home/vagrant/.pyenv/versions/py2/lib/python2.7/site-packages/sirepo /srv/sirepo`.
+* `uswgi.yml` and `uwsgi.py` are created from `sirepo/package_data/uwsgi.*.jinja` at
+  container start so you need to modify those.
