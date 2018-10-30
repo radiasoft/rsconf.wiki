@@ -95,7 +95,11 @@ mpi_cluster:
   docker_image: radiasoft/beamsim-jupyter
 ```
 
-## Sirepo docker runner debugging
+## Sirepo docker runner multiple hosts
+
+First [setup full stack](https://github.com/radiasoft/sirepo/wiki/Development#full-stack-development)
+with a local docker daemon and make sure it works. The following assumes
+localhost.localdomain is a valid host to use.
 
 The docker runner requires some special setup. You should add this to your run/db/000.yml (not .jinja):
 
@@ -119,19 +123,16 @@ For v4 and v5 (both):
             - /srv/sirepo/db/user
 ```
 
-On v3 (master);
+On v3 (master) as vagrant:
 
 ```sh
+rsconf host init-docker-registry v.radia.run
 rsconf build
-(cd run/srv/host/v.radia.run; tar cf - etc/exports.d srv/sirepo/docker_tls) > v.tar
+sudo bash -l -c rsc
+(cd run/srv/host/v.radia.run; tar cf - etc/exports.d root/.docker srv/sirepo/docker_tls etc/docker/certs.d etc/pki) > v.tar
 scp v.tar v.radia.run:
 ```
 
-On v.radia.run (fedora) as vagrant:
-
-```sh
-radia_run redhat-docker
-```
 
 On v.radia.run as root:
 
@@ -139,8 +140,12 @@ On v.radia.run as root:
 dnf install -y nfs-utils
 cd /
 tar xpf ~vagrant/v.tar
-mv /srv/sirepo/docker_tls ~vagrant/src/radiasoft/sirepo/run
+cp -a /srv/sirepo/docker_tls /home/vagrant/src/radiasoft/sirepo/run
+rm -rf /srv/sirepo
 systemctl restart nfs-server
+update-ca-trust
+systemctl restart docker
+sudo install -o vagrant -g vagrant -m 600 /root/.docker/config.json /home/vagrant/.docker
 ```
 
 On v4 and v5 as root:
@@ -152,8 +157,24 @@ rsc
 On v as vagrant:
 
 ```sh
-export SIREPO_MPI_CORES=4 SIREPO_RUNNER_DOCKER_HOSTS=v4.radia.run:v5.radia.run
-export SIREPO_RUNNER_DOCKER_IMAGE=v3.radia.run:5000/radiasoft/sirepo:dev
-export SIREPO_RUNNER_DOCKER_TLS_DIR=$PWD/run/docker_tls
-SIREPO_RUNNER_JOB_CLASS=Docker sirepo service http
+docker pull v3.radia.run:5000/radiasoft/sirepo:dev
+PYKERN_PKDEBUG_CONTROL=runner \
+    SIREPO_MPI_CORES=4 SIREPO_RUNNER_DOCKER_HOSTS=localhost.localdomain:v4.radia.run:v5.radia.run \
+    SIREPO_RUNNER_DOCKER_IMAGE=v3.radia.run:5000/radiasoft/sirepo:dev \
+    SIREPO_RUNNER_DOCKER_TLS_DIR=$PWD/run/docker_tls \
+    SIREPO_RUNNER_JOB_CLASS=Docker sirepo service http
 ```
+
+## Sirepo debugging
+
+When configured with RSConf, you will have files in `/src/sirepo`.
+
+* `env` - contains environment variables. You can add
+  PYKERN_PKDEBUG_CONTROL=. to turn on all real-time tracing
+* `start` - how container is run. You can add
+  `-v /srv/sirepo/sirepo:/home/vagrant/.pyenv/versions/py2/lib/python2.7/site-packages/sirepo`
+  to have a local copy of sirepo that is persistent outside the container
+  to debug. You can make the copy by running `docker exec -it sirepo bash` and
+  `cp -a /home/vagrant/.pyenv/versions/py2/lib/python2.7/site-packages/sirepo /srv/sirepo`.
+* `uswgi.yml` and `uwsgi.py` are created from `sirepo/package_data/uwsgi.*.jinja` at
+  container start so you need to modify those.
