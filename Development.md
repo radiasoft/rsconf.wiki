@@ -178,3 +178,11 @@ When configured with RSConf, you will have files in `/src/sirepo`.
   `cp -a /home/vagrant/.pyenv/versions/py2/lib/python2.7/site-packages/sirepo /srv/sirepo`.
 * `uswgi.yml` and `uwsgi.py` are created from `sirepo/package_data/uwsgi.*.jinja` at
   container start so you need to modify those.
+
+## Port forwarding
+
+If you happen to need to port forward, use `socat`:
+
+```sh
+socat TCP-LISTEN:443,fork,reuseaddr TCP:v4.radia.run:443
+```
