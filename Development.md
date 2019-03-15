@@ -184,5 +184,8 @@ When configured with RSConf, you will have files in `/src/sirepo`.
 If you happen to need to port forward, use `socat`:
 
 ```sh
+# add this line to /etc/sysconfig/iptables
+-A INPUT -p tcp -m state --state NEW -m tcp --match multiport --dports https -j ACCEPT
+# run this as root
 socat TCP-LISTEN:443,fork,reuseaddr TCP:v4.radia.run:443
 ```
