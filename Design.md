@@ -17,7 +17,7 @@ of goals:
 * Zero-config: client only needs bash, curl, and credentials
 * Explicit coupling between dependencies (components import and call each other)
 * Server requirements minimal: nginx and python
-* Can operate serverless so master can be bootstraped using curl file://
+* Can operate serverless so master can be bootstrapped using curl file://
 
 These goals are different from Ansible, Salt, and other configuration
 management systems. We discuss our issues with
