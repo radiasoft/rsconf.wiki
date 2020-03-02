@@ -10,6 +10,16 @@ radia_run vagrant-rsconf-dev
 
 You might also want to [build-perl-rpms.sh](https://github.com/radiasoft/rsconf/blob/master/build-perl-rpms.sh).
 
+
+Start the local rsconf development server on v3:
+
+```sh
+cd ~/v3
+vssh
+cd ~/src/radiasoft/rsconf
+bash run/nginx/start.sh
+```
+
 On the Mac run:
 
 ```bash
@@ -17,6 +27,8 @@ mkdir ~/v4
 cd ~/v4
 radia_run vagrant-rsconf-dev
 ```
+
+This will pull from the development server.
 
 Once installed, you can just do:
 
