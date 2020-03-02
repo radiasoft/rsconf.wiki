@@ -10,7 +10,7 @@ radia_run vagrant-rsconf-dev
 
 You might also want to [build-perl-rpms.sh](https://github.com/radiasoft/rsconf/blob/master/build-perl-rpms.sh).
 
-On the client, create a test.sh file and run it:
+On the Mac run:
 
 ```bash
 mkdir ~/v4
