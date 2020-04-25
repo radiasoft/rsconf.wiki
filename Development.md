@@ -201,3 +201,14 @@ If you happen to need to port forward, use `socat`:
 # run this as root
 socat TCP-LISTEN:443,fork,reuseaddr TCP:v4.radia.run:443
 ```
+
+## Misc Errors
+
+If you see this:
+
+```txt
+Error getting v2 registry: Get https://v3.radia.run:5000/v2/: x509: certificate has expired or is not yet valid"
+```
+
+Restart the docker daemon. It may be the certs were recreated,
+and the docker daemon caches them instead of reading them from disk.
