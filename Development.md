@@ -202,6 +202,22 @@ If you happen to need to port forward, use `socat`:
 socat TCP-LISTEN:443,fork,reuseaddr TCP:v4.radia.run:443
 ```
 
+You can also use ssh LocalForward
+```
+# ~/.ssh/config
+Host <redacted>
+  HostName <redacted>
+  Port <redacted>
+  User <redacted>
+  LocalForward 8080 sirepo.v4.radia.run:443
+```
+To get this to work with nginx routing you will need to update your /etc/hosts on the machine where your browser is running
+```
+# /etc/hosts
+127.0.0.1	localhost localhost.localdomain sirepo.v4.radia.run
+```
+Then visit https://sirepo.v4.radia.run:8080. You will get a warning in your browser about the certificates which are self-signed. Click accept.
+
 ## Misc Errors
 
 If you see this:
