@@ -17,6 +17,7 @@ Start the local rsconf development server on v3:
 cd ~/v3
 vssh
 cd ~/src/radiasoft/rsconf
+rsconf build
 bash run/nginx/start.sh
 ```
 
