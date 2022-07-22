@@ -8,7 +8,8 @@ cd ~/v3
 radia_run vagrant-rsconf-dev
 ```
 
-You might also want to [build-perl-rpms.sh](https://github.com/radiasoft/rsconf/blob/master/build-perl-rpms.sh).
+You might also want to [build-perl-rpms.sh](https://github.com/radiasoft/rsconf/blob/master/etc/build-perl-rpms.sh) or
+[empty-rpm.sh](https://github.com/radiasoft/rsconf/blob/master/etc/empty-rpm.sh).
 
 
 Start the local rsconf development server on v3:
