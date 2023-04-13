@@ -61,6 +61,25 @@ bash run/nginx/start.sh
 
 You'll need to destroy manually.
 
+## Simple Sirepo Setup
+
+Create a master, and then run this:
+
+```sh
+rsconf build
+pykern test
+cp -a ~/src/radiasoft/rsconf/tests/pkcli/build_work/2/srv/host/v4.radia.run ~/src/radiasoft/rsconf/run/srv/host
+bash run/nginx/start.sh
+```
+
+Then create v4, which will use `build_data/2.in` configuration:
+
+```sh
+mkdir v4
+cd v4
+radia_run rsconf-vagrant-dev
+```
+
 ## Docker Registry
 
 When working on sirepo, it helps to have a local registry, which can be configured
@@ -79,7 +98,7 @@ To rebuild all the beamsim and sirepo images:
 export install_server=http://$(hostname -f):2916
 cd ~/src/radiasoft/container-python2
 radia_run container-build
-cd ~/src/radiasoft/download/installers/rpm-code
+vcd ~/src/radiasoft/download/installers/rpm-code
 bash dev-setup.sh
 bash dev-build-all.sh
 cd ~/src/radiasoft/container-beamsim
